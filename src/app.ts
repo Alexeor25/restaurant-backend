@@ -1,10 +1,32 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
+import helmet from 'helmet';
+import pinoHttp from 'pino-http';
 import { ZodError } from 'zod';
+import logger from './lib/logger';
 import router from './routes/index';
-
 const app = express();
+
+
+if (process.env.TRUST_PROXY === 'true') {
+  app.set('trust proxy', 1);
+}
+
+
+app.use(helmet());
+
+
+app.use(
+  pinoHttp({
+    logger,
+    customLogLevel: (_req, res, err) => {
+      if (err || res.statusCode >= 500) return 'error';
+      if (res.statusCode >= 400) return 'warn';
+      return 'info';
+    },
+  })
+);
 
 app.use(
   cors({
@@ -37,9 +59,7 @@ app.use(
     res: express.Response,
     _next: express.NextFunction
   ) => {
-    // 1) Datos inválidos según Zod: 400 con el detalle de cada campo.
-    //    `error` incluye un resumen legible porque el frontend muestra ese
-    //    texto directamente (por ejemplo, el formulario de reservas).
+
     if (error instanceof ZodError) {
       const details = error.issues.map((issue) => ({
         field: issue.path.join('.') || 'body',
@@ -52,8 +72,8 @@ app.use(
       });
     }
 
-    // 2) Errores provocados por la petición del cliente (JSON mal formado,
-    //    cuerpo demasiado grande…): respondemos 4xx, no un 500 interno.
+   
+   
     const err = error as Error & {
       status?: number;
       statusCode?: number;
@@ -68,7 +88,7 @@ app.use(
       return res.status(status).json({ error: message });
     }
 
-    console.error('Error no manejado:', error);
+    logger.error({ err: error }, 'Error no manejado');
     res.status(500).json({ error: 'Error interno del servidor' });
   }
 );

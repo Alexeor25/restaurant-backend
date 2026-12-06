@@ -20,6 +20,7 @@ import {
 import { createToken, logout } from '../controlers/admin/auth/createToken';
 import { refreshToken } from '../controlers/admin/auth/refreshToken';
 import { authenticateToken } from '../middleware/auth';
+import { loginLimiter, reservationLimiter } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
 import { loginSchema } from '../schemas/auth';
 import { idParamSchema } from '../schemas/common';
@@ -32,11 +33,17 @@ const router = Router();
 router.get('/api/principal/v1/menu', getMenuP);
 router.post(
   '/api/principal/v1/reservation',
+  reservationLimiter,
   validate({ body: createReservationSchema }),
   createReservation
 );
 
-router.post('/api/admin/v1/login', validate({ body: loginSchema }), createToken);
+router.post(
+  '/api/admin/v1/login',
+  loginLimiter,
+  validate({ body: loginSchema }),
+  createToken
+);
 router.post('/api/admin/v1/logout', logout);
 router.post('/api/refresh', refreshToken);
 
