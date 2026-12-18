@@ -1,8 +1,9 @@
 import pino from 'pino';
+import { env } from '../config/env';
 
 const logger = pino({
-  level: process.env.LOG_LEVEL || 'info',
-  
+  level: env.LOG_LEVEL,
+  // No registramos credenciales ni cookies en los logs.
   redact: {
     paths: [
       'req.headers.authorization',

@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { NextFunction, Request, Response } from 'express';
+import { env } from '../config/env';
 
-// Extendemos Request para poder guardar el usuario autenticado y tiparlo.
+
 export interface AuthRequest extends Request {
   user?: { id: number; email: string };
 }
@@ -23,10 +24,10 @@ export const authenticateToken = (
   }
 
   try {
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET as string
-    ) as { id: number; email: string };
+    const payload = jwt.verify(token, env.JWT_SECRET) as {
+      id: number;
+      email: string;
+    };
 
     req.user = payload;
     next();

@@ -1,0 +1,1 @@
+openssl rsa -pubout -in keys/ private_key.pem -out keys/public_key.pem

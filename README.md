@@ -1,4 +1,4 @@
-# Backend del Restaurante Ortuzar
+# Backend de Restaurante 
 
 API REST con Node.js, Express, TypeScript y PostgreSQL para gestionar el menú,
 las categorías y las reservaciones de un restaurante.

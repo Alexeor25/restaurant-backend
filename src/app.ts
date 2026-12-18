@@ -4,12 +4,13 @@ import express from 'express';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import { ZodError } from 'zod';
+import { env } from './config/env';
 import logger from './lib/logger';
 import router from './routes/index';
 const app = express();
 
 
-if (process.env.TRUST_PROXY === 'true') {
+if (env.TRUST_PROXY === 'true') {
   app.set('trust proxy', 1);
 }
 
@@ -30,7 +31,7 @@ app.use(
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: env.CLIENT_URL,
     credentials: true,
   })
 );
